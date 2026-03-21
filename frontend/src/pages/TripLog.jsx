@@ -19,6 +19,7 @@ const BUSINESS_CATEGORIES = [
   "Office/Admin Errand",
   "Marketing/Delivery",
   "Education/Research",
+  "Market Event",
   "Other"
 ];
 
