@@ -80,7 +80,7 @@ export default function TripEntry() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    const finalDestination = destination === "other" ? otherDestination : destination;
+    const finalDestination = destination === "custom" ? otherDestination : destination;
     const calculatedMiles = calculateMiles();
     
     if (!finalDestination) {
@@ -205,22 +205,25 @@ export default function TripEntry() {
               <SelectValue placeholder="Select destination" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="custom" className="py-3 text-emerald-600 dark:text-emerald-500 font-medium">
+                + Custom location...
+              </SelectItem>
               {places.map((place) => (
                 <SelectItem key={place.place_id} value={place.name} className="py-3">
                   {place.name}
                 </SelectItem>
               ))}
-              <SelectItem value="other" className="py-3">Other (custom)</SelectItem>
             </SelectContent>
           </Select>
           
-          {destination === "other" && (
+          {destination === "custom" && (
             <Input
-              placeholder="Enter destination"
+              placeholder="e.g., Hatteras Island, Acadia National Park"
               value={otherDestination}
               onChange={(e) => setOtherDestination(e.target.value)}
               className="h-14 rounded-xl border-border bg-muted/50 dark:bg-muted mt-2"
-              data-testid="other-destination-input"
+              autoFocus
+              data-testid="custom-destination-input"
             />
           )}
         </div>
