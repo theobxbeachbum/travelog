@@ -169,7 +169,7 @@ export default function SettingsPage() {
 
       {/* Add Place Drawer */}
       <Drawer open={addDrawerOpen} onOpenChange={setAddDrawerOpen}>
-        <DrawerContent className="pb-safe">
+        <DrawerContent>
           <DrawerHeader>
             <DrawerTitle>Add Place</DrawerTitle>
             <DrawerDescription>
@@ -177,7 +177,7 @@ export default function SettingsPage() {
             </DrawerDescription>
           </DrawerHeader>
           
-          <div className="px-4 pb-4 space-y-4" data-testid="add-place-form">
+          <div className="px-4 space-y-4 pb-32" data-testid="add-place-form">
             <div className="space-y-2">
               <Label className="text-sm font-medium">Place Name</Label>
               <Input
@@ -192,7 +192,7 @@ export default function SettingsPage() {
             
             {/* Save button inline for better visibility */}
             <Button
-              className="w-full h-14 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+              className="w-full h-14 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-semibold"
               onClick={handleAddPlace}
               data-testid="save-place-btn"
             >
