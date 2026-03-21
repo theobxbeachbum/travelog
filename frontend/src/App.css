@@ -2,8 +2,13 @@
 
 /* Bottom navigation safe area */
 .main-content {
-  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   min-height: 100vh;
+}
+
+/* Ensure bottom nav is above emergent badge */
+.bottom-nav {
+  z-index: 9999 !important;
 }
 
 /* Input number spinner hide */
