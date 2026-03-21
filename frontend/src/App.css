@@ -1,34 +1,142 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+/* MileTrack App Styles */
+
+/* Bottom navigation safe area */
+.main-content {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+/* Input number spinner hide */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+/* Segmented control styles */
+.segmented-control {
+  @apply flex bg-muted rounded-xl p-1;
+}
+.segmented-control button {
+  @apply flex-1 px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200;
+}
+.segmented-control button[data-state="active"] {
+  @apply bg-background shadow-sm;
+}
+.segmented-control button[data-state="inactive"] {
+  @apply text-muted-foreground hover:text-foreground;
 }
 
-.App-link {
-    color: #61dafb;
+/* Trip list item styles */
+.trip-item {
+  @apply flex flex-col py-4 border-b border-border/40 transition-colors duration-200;
+}
+.trip-item:hover {
+  @apply bg-muted/30;
+}
+.trip-item:active {
+  @apply bg-muted/50;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+/* Badge styles */
+.badge-business {
+  @apply bg-emerald-600 text-white text-xs font-medium px-2 py-0.5 rounded-full;
+}
+.badge-personal {
+  @apply bg-zinc-500 text-white text-xs font-medium px-2 py-0.5 rounded-full;
+}
+.dark .badge-business {
+  @apply bg-emerald-500;
+}
+.dark .badge-personal {
+  @apply bg-zinc-600;
+}
+
+/* Large touch target buttons */
+.btn-touch {
+  @apply h-14 px-6 text-base font-semibold rounded-2xl transition-all duration-200 active:scale-[0.98];
+}
+
+/* Primary action button */
+.btn-primary {
+  @apply btn-touch bg-emerald-600 text-white hover:bg-emerald-700;
+}
+.dark .btn-primary {
+  @apply bg-emerald-500 hover:bg-emerald-600;
+}
+
+/* Secondary button */
+.btn-secondary {
+  @apply btn-touch bg-secondary text-secondary-foreground hover:bg-secondary/80;
+}
+
+/* Form input overrides for touch */
+.input-touch {
+  @apply h-14 rounded-xl border-border bg-muted/50 px-4 text-base;
+  @apply focus:ring-2 focus:ring-emerald-500 focus:border-transparent;
+}
+.dark .input-touch {
+  @apply bg-muted;
+}
+
+/* Select trigger touch */
+.select-touch {
+  @apply h-14 rounded-xl border-border bg-muted/50 px-4 text-base;
+}
+.dark .select-touch {
+  @apply bg-muted;
+}
+
+/* Dashboard card */
+.dashboard-card {
+  @apply p-4 rounded-2xl border border-border bg-card;
+}
+
+/* Summary stat */
+.stat-value {
+  @apply text-3xl font-bold tracking-tight font-mono;
+}
+.stat-label {
+  @apply text-sm text-muted-foreground mt-1;
+}
+
+/* Table styles */
+.data-table {
+  @apply w-full text-sm;
+}
+.data-table th {
+  @apply text-left text-muted-foreground font-medium py-3 px-2;
+}
+.data-table td {
+  @apply py-3 px-2 border-t border-border/40 font-mono;
+}
+
+/* Bottom nav */
+.bottom-nav {
+  @apply fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-lg border-t border-border z-50;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bottom-nav-inner {
+  @apply flex justify-around items-center h-16 max-w-md mx-auto;
+}
+.nav-item {
+  @apply flex flex-col items-center justify-center gap-1 px-4 py-2 rounded-xl transition-colors duration-200;
+}
+.nav-item.active {
+  @apply text-emerald-600;
+}
+.dark .nav-item.active {
+  @apply text-emerald-500;
+}
+.nav-item:not(.active) {
+  @apply text-muted-foreground;
+}
+.nav-item-icon {
+  @apply w-6 h-6;
+}
+.nav-item-label {
+  @apply text-xs font-medium;
 }

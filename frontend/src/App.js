@@ -1,53 +1,297 @@
-import { useEffect } from "react";
+import { useEffect, useState, useRef, createContext, useContext, useCallback } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation, Navigate } from "react-router-dom";
 import axios from "axios";
+import { Toaster, toast } from "sonner";
+import { Car, List, BarChart3, Settings, LogOut } from "lucide-react";
+
+// Pages
+import LoginPage from "./pages/LoginPage";
+import TripEntry from "./pages/TripEntry";
+import TripLog from "./pages/TripLog";
+import Dashboard from "./pages/Dashboard";
+import SettingsPage from "./pages/SettingsPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Auth Context
+const AuthContext = createContext(null);
 
-  useEffect(() => {
-    helloWorldApi();
+export const useAuth = () => useContext(AuthContext);
+
+export const api = axios.create({
+  baseURL: API,
+  withCredentials: true,
+});
+
+// Auth Provider
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const checkAuth = useCallback(async () => {
+    // CRITICAL: If returning from OAuth callback, skip the /me check.
+    // AuthCallback will exchange the session_id and establish the session first.
+    if (window.location.hash?.includes('session_id=')) {
+      setLoading(false);
+      return;
+    }
+    
+    try {
+      const response = await api.get("/auth/me");
+      setUser(response.data);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  const login = (userData) => {
+    setUser(userData);
+  };
+
+  const logout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Ignore
+    }
+    setUser(null);
+  };
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <AuthContext.Provider value={{ user, loading, login, logout, checkAuth }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+// Auth Callback Component
+const AuthCallback = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+  const hasProcessed = useRef(false);
+
+  useEffect(() => {
+    if (hasProcessed.current) return;
+    hasProcessed.current = true;
+
+    const processSession = async () => {
+      const hash = location.hash;
+      const sessionIdMatch = hash.match(/session_id=([^&]+)/);
+      
+      if (!sessionIdMatch) {
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      const sessionId = sessionIdMatch[1];
+
+      try {
+        const response = await api.post("/auth/session", { session_id: sessionId });
+        login(response.data);
+        toast.success(`Welcome, ${response.data.name}!`);
+        navigate("/", { replace: true, state: { user: response.data } });
+      } catch (error) {
+        const errorMessage = error.response?.data?.detail || "Authentication failed";
+        toast.error(errorMessage);
+        navigate("/login", { replace: true });
+      }
+    };
+
+    processSession();
+  }, [location, navigate, login]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="animate-pulse text-muted-foreground">Signing in...</div>
     </div>
   );
 };
 
+// Protected Route
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return children;
+};
+
+// Bottom Navigation
+const BottomNav = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const navItems = [
+    { path: "/", icon: Car, label: "Entry" },
+    { path: "/log", icon: List, label: "Log" },
+    { path: "/dashboard", icon: BarChart3, label: "Summary" },
+    { path: "/settings", icon: Settings, label: "Settings" },
+  ];
+
+  const handleLogout = async () => {
+    await logout();
+    toast.success("Logged out");
+    navigate("/login");
+  };
+
+  return (
+    <nav className="bottom-nav" data-testid="bottom-navigation">
+      <div className="bottom-nav-inner">
+        {navItems.map(({ path, icon: Icon, label }) => (
+          <button
+            key={path}
+            onClick={() => navigate(path)}
+            className={`nav-item ${location.pathname === path ? "active" : ""}`}
+            data-testid={`nav-${label.toLowerCase()}`}
+          >
+            <Icon className="nav-item-icon" strokeWidth={2} />
+            <span className="nav-item-label">{label}</span>
+          </button>
+        ))}
+        <button
+          onClick={handleLogout}
+          className="nav-item text-muted-foreground"
+          data-testid="nav-logout"
+        >
+          <LogOut className="nav-item-icon" strokeWidth={2} />
+          <span className="nav-item-label">Logout</span>
+        </button>
+      </div>
+    </nav>
+  );
+};
+
+// Main Layout
+const MainLayout = ({ children }) => {
+  return (
+    <div className="main-content">
+      <div className="max-w-md mx-auto px-4 py-6">
+        {children}
+      </div>
+      <BottomNav />
+    </div>
+  );
+};
+
+// App Router
+const AppRouter = () => {
+  const location = useLocation();
+
+  // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+  // Check URL fragment for session_id during render (NOT in useEffect)
+  if (location.hash?.includes('session_id=')) {
+    return <AuthCallback />;
+  }
+
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <TripEntry />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/log"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <TripLog />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <Dashboard />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <MainLayout>
+              <SettingsPage />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+};
+
+// Theme detection
+const ThemeProvider = ({ children }) => {
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    const updateTheme = (e) => {
+      if (e.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    };
+    
+    // Set initial theme
+    updateTheme(mediaQuery);
+    
+    // Listen for changes
+    mediaQuery.addEventListener('change', updateTheme);
+    return () => mediaQuery.removeEventListener('change', updateTheme);
+  }, []);
+
+  return children;
+};
+
 function App() {
   return (
-    <div className="App">
+    <ThemeProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <AuthProvider>
+          <Toaster 
+            position="top-center" 
+            richColors 
+            toastOptions={{
+              className: 'font-sans',
+            }}
+          />
+          <AppRouter />
+        </AuthProvider>
       </BrowserRouter>
-    </div>
+    </ThemeProvider>
   );
 }
 
