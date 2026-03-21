@@ -177,9 +177,9 @@ async def create_session(request: Request, response: Response):
         })
         # Initialize default places for new user
         default_places = [
-            "Avon Market", "Food Lion", "Home Depot", "Lowe's", "Post Office",
-            "UPS Store", "Photo Session Location", "Manteo", "Nags Head",
-            "Elizabeth City", "OBX Airport"
+            "Avon Market", "Home Depot", "Lowe's", "Post Office",
+            "Photo Session Location", "Manteo", "Nags Head",
+            "Elizabeth City"
         ]
         for place_name in default_places:
             await db.places.insert_one({

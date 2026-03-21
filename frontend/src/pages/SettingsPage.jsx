@@ -169,7 +169,7 @@ export default function SettingsPage() {
 
       {/* Add Place Drawer */}
       <Drawer open={addDrawerOpen} onOpenChange={setAddDrawerOpen}>
-        <DrawerContent>
+        <DrawerContent className="pb-safe">
           <DrawerHeader>
             <DrawerTitle>Add Place</DrawerTitle>
             <DrawerDescription>
@@ -183,28 +183,23 @@ export default function SettingsPage() {
               <Input
                 value={newPlaceName}
                 onChange={(e) => setNewPlaceName(e.target.value)}
-                placeholder="e.g., Client Office, Studio"
+                placeholder="e.g., Hatteras Island, Client Studio"
                 className="h-14 rounded-xl"
                 data-testid="new-place-input"
+                onKeyDown={(e) => e.key === 'Enter' && handleAddPlace()}
               />
             </div>
-          </div>
-
-          <DrawerFooter className="flex-row gap-2">
-            <DrawerClose asChild>
-              <Button variant="outline" className="flex-1 h-12 rounded-xl">
-                Cancel
-              </Button>
-            </DrawerClose>
+            
+            {/* Save button inline for better visibility */}
             <Button
-              className="flex-1 h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+              className="w-full h-14 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600"
               onClick={handleAddPlace}
               data-testid="save-place-btn"
             >
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="w-5 h-5 mr-2" />
               Add Place
             </Button>
-          </DrawerFooter>
+          </div>
         </DrawerContent>
       </Drawer>
 
