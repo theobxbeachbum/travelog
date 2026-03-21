@@ -1,0 +1,92 @@
+{
+  "theme": "Auto System Preference (Light/Dark) - High-Utility Mobile",
+  "archetype": "Swiss Brutalist / High-Utility Mobile",
+  "typography": {
+    "headings": {
+      "family": "Manrope",
+      "styles": "tracking-tight font-bold to font-black",
+      "import": "import '@fontsource/manrope'"
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "styles": "leading-relaxed text-base",
+      "import": "import '@fontsource/ibm-plex-sans'"
+    },
+    "numbers_and_data": {
+      "family": "JetBrains Mono",
+      "styles": "tracking-tighter font-medium tabular-nums",
+      "import": "import '@fontsource/jetbrains-mono'"
+    }
+  },
+  "colors": {
+    "light": {
+      "background": "bg-white",
+      "surface": "bg-zinc-50",
+      "border": "border-zinc-200",
+      "text": "text-zinc-900",
+      "text_muted": "text-zinc-500",
+      "primary": "bg-zinc-900 text-white",
+      "accent_positive": "bg-emerald-600 text-white",
+      "accent_destructive": "bg-rose-600 text-white"
+    },
+    "dark": {
+      "background": "bg-zinc-950",
+      "surface": "bg-zinc-900",
+      "border": "border-zinc-800",
+      "text": "text-zinc-50",
+      "text_muted": "text-zinc-400",
+      "primary": "bg-white text-zinc-900",
+      "accent_positive": "bg-emerald-500 text-white",
+      "accent_destructive": "bg-rose-500 text-white"
+    }
+  },
+  "layout_and_spacing": {
+    "global": "Mobile-first approach. Max-width constraint (max-w-md mx-auto) for desktop to maintain mobile app feel. Fill 100vh.",
+    "containers": "Generous padding. p-6 for main sections. gap-4 to gap-6 between form fields.",
+    "touch_targets": "CRITICAL: All buttons, inputs, and links MUST have min-h-[56px] (h-14) or equivalent padding for easy tapping while in a vehicle.",
+    "navigation": "Fixed bottom navigation bar with 4 tabs (Entry, Log, Dashboard, Settings).",
+    "grids": "Use flex-col primarily. Grid only for dashboard summary cards (grid-cols-2 gap-4)."
+  },
+  "components": {
+    "inputs": "Shadcn UI Inputs, customized to have h-14, rounded-xl, border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 focus:ring-2 focus:ring-emerald-500.",
+    "buttons": "Pill-shaped (rounded-full) or large rounded rectangles (rounded-2xl) with h-14. Active states MUST scale down slightly (active:scale-[0.98]).",
+    "segmented_control": "Use an accessible toggle group or customized radio group for Business/Personal. It should look like an iOS segmented control with sliding active state.",
+    "trip_cards": "Flat, cardless design. Use border-b border-border/40 instead of full boxed cards for lists to save space and reduce clutter.",
+    "toast": "Use Sonner for toast notifications (success/error feedback).",
+    "dialogs": "Use Shadcn Drawer (Bottom Sheet) for mobile modals instead of center Dialogs when possible, for easier thumb reach."
+  },
+  "motion": {
+    "interactions": "Subtle tactile feedback: hover:bg-zinc-100 dark:hover:bg-zinc-800, active:scale-[0.98].",
+    "transitions": "transition-colors duration-200 ease-out on interactive elements, transition-transform for scaling.",
+    "page_load": "Fade in sequentially. Stagger list items in the Trip Log."
+  },
+  "icons_and_assets": {
+    "library": "lucide-react",
+    "usage": "Use stroke-width 2. Keep icons scaled to 24px (w-6 h-6) for clarity.",
+    "examples": "Car (Entry), List (Log), PieChart/BarChart (Dashboard), Settings (Settings)."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text meets APCA/WCAG AA standards.",
+    "test_ids": "MANDATORY: Add data-testid to ALL interactive elements (e.g., data-testid='trip-save-button', data-testid='trip-type-toggle-business').",
+    "focus": "Clear focus rings on all inputs (focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none)."
+  },
+  "instructions_to_main_agent": [
+    "Design for a 'private utility app' feel—no unnecessary decorations, illustrations, or gradients. Pure function, high contrast, extreme legibility.",
+    "Respect the mobile-first requirement: Ensure the layout works flawlessly on narrow viewports, mimicking a native iOS/Android app.",
+    "Implement a Bottom Navigation component for the primary routing, keeping it fixed at the bottom of the viewport (pb-safe).",
+    "Use JetBrains Mono or similar tabular-nums font for mileage readouts and inputs so numbers don't jump around during entry.",
+    "Ensure the 'Save Trip' button is prominent, massive (h-14 or h-16), and uses the positive accent color (Emerald) for instant recognition.",
+    "Use Shadcn UI extensively, but override the default 'Vercel' look to match the high-utility, slightly rounded (rounded-xl) mobile app aesthetic.",
+    "Add 'dark:' variants to EVERYTHING to support the auto system preference requirement seamlessly.",
+    "Never use `transition: all`. Target specific properties like `transition-colors`, `transition-transform` to avoid breaking specific CSS behaviors.",
+    "Always use named exports for components and default exports for pages."
+  ],
+  "universal_guidelines": [
+    "Do not center-align app containers globally. Keep reading flow natural (left-aligned text).",
+    "Create depth through subtle layered design elements (borders, nested backgrounds) rather than heavy drop shadows.",
+    "Every interaction needs micro-animations: hover states, active scaling, focus rings.",
+    "Use 2x more padding than default Shadcn components for touch targets (e.g., change h-10 inputs to h-14).",
+    "Prioritize pre-existing components from src/components/ui when applicable.",
+    "Components MUST use named exports, Pages MUST use default exports."
+  ]
+}
