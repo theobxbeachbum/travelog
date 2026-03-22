@@ -157,21 +157,21 @@ async def create_session(request: Request, response: Response):
     if ALLOWED_EMAILS and email not in [e.lower() for e in ALLOWED_EMAILS]:
         raise HTTPException(status_code=403, detail="Email not authorized")
     
-    # Find or create user
-    existing_user = await db.users.find_one({"email": email}, {"_id": 0})
+    # SHARED HOUSEHOLD: All whitelisted users share the same account
+    # This allows multiple family members to input data for the same vehicle
+    shared_user_id = "household_shared_account"
+    
+    # Find or create shared user
+    existing_user = await db.users.find_one({"user_id": shared_user_id}, {"_id": 0})
     if existing_user:
-        user_id = existing_user["user_id"]
-        await db.users.update_one(
-            {"email": email},
-            {"$set": {"name": name, "picture": picture}}
-        )
+        user_id = shared_user_id
     else:
-        user_id = f"user_{uuid.uuid4().hex[:12]}"
+        user_id = shared_user_id
         now = datetime.now(timezone.utc)
         await db.users.insert_one({
             "user_id": user_id,
             "email": email,
-            "name": name,
+            "name": "Shared Household",
             "picture": picture,
             "created_at": now.isoformat()
         })
