@@ -66,8 +66,11 @@ class TripCreate(BaseModel):
     category: Optional[str] = None
     destination: str
     purpose: str
-    miles: float
-    round_trip: bool
+    miles: Optional[float] = None
+    round_trip: bool = False
+    start_odometer: Optional[float] = None
+    end_odometer: Optional[float] = None
+    status: str = "complete"  # "in_progress" or "complete"
 
 class TripUpdate(BaseModel):
     date: Optional[str] = None
@@ -77,6 +80,9 @@ class TripUpdate(BaseModel):
     purpose: Optional[str] = None
     miles: Optional[float] = None
     round_trip: Optional[bool] = None
+    start_odometer: Optional[float] = None
+    end_odometer: Optional[float] = None
+    status: Optional[str] = None
 
 class Place(BaseModel):
     place_id: str
@@ -258,6 +264,26 @@ async def get_trips(
 async def create_trip(trip_data: TripCreate, user: User = Depends(get_current_user)):
     """Create a new trip."""
     now = datetime.now(timezone.utc)
+    
+    # Calculate miles based on input method
+    miles = 0
+    status = trip_data.status
+    
+    if trip_data.start_odometer is not None and trip_data.end_odometer is not None:
+        # Both odometer readings provided - calculate miles
+        miles = trip_data.end_odometer - trip_data.start_odometer
+        if trip_data.round_trip:
+            miles = miles * 2
+        status = "complete"
+    elif trip_data.start_odometer is not None and trip_data.end_odometer is None:
+        # Only start odometer - trip in progress
+        miles = 0
+        status = "in_progress"
+    elif trip_data.miles is not None:
+        # Direct miles entry
+        miles = trip_data.miles * 2 if trip_data.round_trip else trip_data.miles
+        status = "complete"
+    
     trip = {
         "trip_id": f"trip_{uuid.uuid4().hex[:12]}",
         "user_id": user.user_id,
@@ -266,8 +292,11 @@ async def create_trip(trip_data: TripCreate, user: User = Depends(get_current_us
         "category": trip_data.category if trip_data.trip_type == "business" else None,
         "destination": trip_data.destination,
         "purpose": trip_data.purpose,
-        "miles": trip_data.miles * 2 if trip_data.round_trip else trip_data.miles,
+        "miles": miles,
         "round_trip": trip_data.round_trip,
+        "start_odometer": trip_data.start_odometer,
+        "end_odometer": trip_data.end_odometer,
+        "status": status,
         "created_at": now.isoformat(),
         "updated_at": now.isoformat()
     }
@@ -295,14 +324,23 @@ async def update_trip(trip_id: str, trip_data: TripUpdate, user: User = Depends(
     
     update_data = {k: v for k, v in trip_data.model_dump().items() if v is not None}
     
-    # Recalculate miles if round_trip or miles changed
-    if "round_trip" in update_data or "miles" in update_data:
-        base_miles = update_data.get("miles", existing.get("miles", 0))
-        is_round = update_data.get("round_trip", existing.get("round_trip", False))
-        # If we're storing the already-doubled value, we need to handle this carefully
-        # The stored miles are already adjusted for round trip
-        if "miles" in update_data:
-            update_data["miles"] = base_miles * 2 if is_round else base_miles
+    # Handle odometer-based calculation when completing a trip
+    start_odo = update_data.get("start_odometer", existing.get("start_odometer"))
+    end_odo = update_data.get("end_odometer", existing.get("end_odometer"))
+    is_round = update_data.get("round_trip", existing.get("round_trip", False))
+    
+    if start_odo is not None and end_odo is not None:
+        # Calculate miles from odometer readings
+        miles = end_odo - start_odo
+        if is_round:
+            miles = miles * 2
+        update_data["miles"] = miles
+        update_data["status"] = "complete"
+    elif "miles" in update_data:
+        # Direct miles update
+        base_miles = update_data["miles"]
+        update_data["miles"] = base_miles * 2 if is_round else base_miles
+        update_data["status"] = "complete"
     
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
     
