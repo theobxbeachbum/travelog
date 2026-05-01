@@ -25,6 +25,15 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+// Add auth token from localStorage as fallback for mobile browsers
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('session_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 // Auth Provider
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -62,6 +71,7 @@ const AuthProvider = ({ children }) => {
     } catch {
       // Ignore
     }
+    localStorage.removeItem('session_token');
     setUser(null);
   };
 
@@ -96,6 +106,10 @@ const AuthCallback = () => {
 
       try {
         const response = await api.post("/auth/session", { session_id: sessionId });
+        // Store token in localStorage as backup for mobile browsers
+        if (response.data.session_token) {
+          localStorage.setItem('session_token', response.data.session_token);
+        }
         login(response.data);
         toast.success(`Welcome, ${response.data.name}!`);
         navigate("/", { replace: true, state: { user: response.data } });

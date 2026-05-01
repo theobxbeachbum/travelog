@@ -222,6 +222,8 @@ async def create_session(request: Request, response: Response):
     )
     
     user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    # Include session_token in response for mobile browsers where cookies may not persist
+    user_doc["session_token"] = session_token
     return user_doc
 
 @api_router.get("/auth/me")
